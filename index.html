@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키보드 견적</title>
+<meta name="claude:search" content="커스텀 기계식 키보드 견적 도구. 하우징, 기판, 보강판, 스테빌라이저, 스위치, 키캡을 고르면 배열, 핀 수, 스테빌 방식, LED 방향과 키캡 간섭까지 호환성을 확인하고 총액과 스위치 개수를 계산합니다. 고른 배열과 키캡 색이 반영된 키보드 그림이 위에 나오고, 아래에서 부품 데이터를 JSON으로 직접 편집할 수 있습니다. PCPartPicker 같은 부품 견적 사이트의 키보드 버전입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#1b1c20,#eceef2);--soft:light-dark(#f1f2f4,#1d1f24);--line:light-dark(#dcdee3,#2e3138);--mut:light-dark(#5d6170,#a3a8b5);--acc:#ff5a36;--acc-ink:light-dark(#c73a18,#ff7a5c);--ok:light-dark(#11795a,#4fd1a5);--warn:light-dark(#9a5b00,#ffc35c);--bad:light-dark(#c62828,#ff7b7b);--case:light-dark(#2a2c32,#3a3d45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 8px}
+h2{font:700 22px/1.2 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 14px}
+.lead{color:var(--mut);margin:0;max-width:60ch}
+.hero{background:var(--soft);padding-block:24px}
+.kb{display:block;width:100%;max-width:1000px;margin:0 auto;height:auto}
+.summary{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:center;margin-top:18px;align-items:baseline}
+.big{font:700 clamp(30px,4.5vw,44px)/1 "Space Grotesk",sans-serif}
+.lbl{color:var(--mut);font-size:14px;display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.part{border-top:1px solid var(--line);padding:16px 0}
+.part h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.part h3 span{color:var(--mut);font-weight:400;font-size:14px;text-align:right}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer;text-align:left;line-height:1.3}
+.opt small{display:block;color:var(--mut);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt:focus-visible,button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+aside .box{position:sticky;top:16px}
+@media(max-width:860px){aside .box{position:static}}
+.check{list-style:none;padding:0;margin:0 0 20px}
+.check li{padding:10px 0 10px 28px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+.check li::before{content:"";position:absolute;left:4px;top:16px;width:12px;height:12px;border-radius:50%}
+.check .ok::before{background:var(--ok)}.check .warn::before{background:var(--warn)}.check .bad::before{background:var(--bad)}.check .info::before{background:var(--line)}.check .unk::before{background:transparent;border:2px solid var(--warn);width:8px;height:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;padding-left:8px}
+td small{display:block;color:var(--mut);font-size:13px}
+td a{color:var(--acc-ink);font-size:13px;font-weight:700}
+tfoot td{font-weight:700;border-bottom:0;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.disc{font-size:13px;color:var(--mut);margin-top:12px}
+.toast{min-height:1.4em;font-size:14px;color:var(--ok);margin-top:8px}
+.admin{background:var(--soft)}
+.admin p{max-width:70ch}
+textarea{width:100%;min-height:360px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+.err{color:var(--bad);font-size:14px;min-height:1.4em}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 24px;font-size:14px;margin:12px 0 20px}
+.fields div{border-top:1px solid var(--line);padding:6px 0}
+.fields b{font-family:ui-monospace,Menlo,monospace;font-weight:600}
+@media (prefers-reduced-motion:no-preference){.kb rect{transition:fill .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>키보드 견적</h1>
+<p class="lead">부품을 고르면 서로 맞는지 바로 확인하고, 스위치 개수와 총액까지 계산해요.</p>
+</div></header>
+
+<section class="hero band" aria-label="완성 미리보기">
+<svg class="kb" id="kb" role="img" aria-label="선택한 키보드 미리보기"></svg>
+<div class="summary">
+<div><span class="lbl">총액</span><span class="big" id="sumTotal">0원</span></div>
+<div><span class="lbl">스위치</span><span class="big" id="sumSw">-</span></div>
+<div><span class="lbl">호환성</span><span class="big" id="sumOk">-</span></div>
+</div>
+</section>
+
+<main class="band"><div class="wrap grid">
+<section id="parts" aria-label="부품 선택"><p>부품 목록을 불러오는 중…</p></section>
+<aside><div class="box">
+<h2>호환성 체크</h2>
+<ul class="check" id="checks"></ul>
+<h2>견적서</h2>
+<table><tbody id="rows"></tbody><tfoot><tr><td>합계</td><td id="total">0원</td></tr></tfoot></table>
+<div class="btns">
+<button class="btn" id="copy" type="button">견적 복사하기</button>
+<button class="btn sec" id="reset" type="button">처음부터</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<p class="disc">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<p class="disc" id="stamp"></p>
+</div></aside>
+</div></main>
+
+<section class="band admin" aria-label="부품 데이터 관리"><div class="wrap">
+<h2>부품 데이터 관리</h2>
+<p>쇼핑몰에서 조사한 실제 부품을 아래에 넣으면 위 견적 화면에 바로 반영돼요. 이 브라우저에만 저장되니까, 다 넣으면 복사해서 <b>parts.json</b> 파일에 붙여넣으세요.</p>
+<div class="fields" id="fields"></div>
+<textarea id="json" spellcheck="false" aria-label="부품 데이터 JSON"></textarea>
+<div class="err" id="err" role="status"></div>
+<div class="btns">
+<button class="btn" id="apply" type="button">적용하기</button>
+<button class="btn sec" id="copyJson" type="button">JSON 복사</button>
+<button class="btn sec" id="revert" type="button">원래 데이터로</button>
+</div>
+<div class="toast" id="toast2" role="status"></div>
+</div></section>
+
+<script>
+{
+const LAYOUT={
+ '60':[[[1,13],[2,1]],[[1.5,1],[1,12],[1.5,1]],[[1.75,1],[1,11],[2.25,1]],[[2.25,1],[1,10],[2.75,1]],[[1.25,3],[6.25,1],[1.25,4]]],
+ '65':[[[1,13],[2,1],[1,1]],[[1.5,1],[1,12],[1.5,1],[1,1]],[[1.75,1],[1,11],[2.25,1],[1,1]],[[2.25,1],[1,10],[1.75,1],[1,2]],[[1.25,3],[6.25,1],[1,6]]]
+};
+LAYOUT['75']=[[[1,16]],...LAYOUT['65']];
+const NAME={'60':'60%','65':'65%','75':'75%'};
+const PROF={cherry:'체리',oem:'OEM',xda:'XDA',sa:'SA',mt3:'MT3'};
+const keyCount=l=>(LAYOUT[l]||LAYOUT['65']).flat().reduce((s,[,n])=>s+n,0);
+const ORDER=['barebone','housing','pcb','plate','stab','switch','keycap'];
+const SPLIT=['housing','pcb','plate'];
+const T={barebone:'베어본 키트',housing:'하우징',pcb:'기판',plate:'보강판',stab:'스테빌라이저',switch:'스위치',keycap:'키캡'};
+const FIELDS=[
+ ['공통','id(겹치면 안 됨), name, shop(판매처), price(원), url(구매 링크, https로 시작). 확인 못 한 스펙은 null'],
+ ['barebone','하우징+기판+보강판 세트. layout, mount, pin, led, screwStab, stabCut, stabIncluded: 스테빌 포함 여부'],
+ ['housing','layout: "60" | "65" | "75", mount: 마운트 방식'],
+ ['pcb','layout, pin: 3 | 5 | 0(솔더), led: "north" | "south" | "none"(스위치 LED 없음), screwStab: 스크류인 스테빌 구멍 여부'],
+ ['plate','layout, material, stabCut: 판마운트 스테빌 구멍 여부'],
+ ['stab','type: "screw"(기판 고정) | "plate"(보강판 고정)'],
+ ['switch','pin: 3 | 5, kind, force(g), pricePer: 개당 가격'],
+ ['keycap','profile: cherry | oem | xda | sa | mt3, layouts: ["60","65"], colors: {a, m, e}']
+];
+document.getElementById('fields').innerHTML=FIELDS.map(([k,v])=>`<div><b>${k}</b> · ${v}</div>`).join('');
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(+n||0).toLocaleString('ko-KR')+'원';
+const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
+const color=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#cccccc';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+let BASE=null,DATA=null,sel={};
+const get=k=>DATA&&(DATA[k]||[]).find(i=>i.id===sel[k]);
+
+function validate(d){
+ if(!d||typeof d!=='object')return '최상위는 { } 객체여야 해요';
+ for(const k of ORDER){
+  if(k==='barebone'&&d[k]==null)continue;
+  if(!Array.isArray(d[k]))return `"${k}" 목록이 없어요`;
+  const ids=new Set();
+  for(const i of d[k]){
+   if(!i||!i.id||!i.name)return `${T[k]}에 id나 name이 빠진 항목이 있어요`;
+   if(ids.has(i.id))return `${T[k]}에 id "${i.id}"가 두 번 있어요`;ids.add(i.id);
+   if(i.url&&!safeUrl(i.url))return `${i.name}의 url은 https://로 시작해야 해요`;
+   if(['barebone',...SPLIT].includes(k)&&!NAME[i.layout])return `${i.name}의 layout은 "60", "65", "75" 중 하나여야 해요`;
+  }
+ }
+ return '';
+}
+
+function defaults(){const s={};ORDER.forEach(k=>{s[k]=null});
+ const pick=(k,f)=>{const m=DATA[k].find(f)||DATA[k][0];if(m)s[k]=m.id;return m};
+ const bb=DATA.barebone.find(x=>x.layout==='65')||DATA.barebone[0];
+ if(bb){s.barebone=bb.id;if(!bb.stabIncluded)pick('stab',x=>x.type==='screw')}
+ else{const h=pick('housing',x=>x.layout==='65');if(h){pick('pcb',x=>x.layout===h.layout);pick('plate',x=>x.layout===h.layout)}pick('stab',x=>x.type==='screw')}
+ pick('switch',()=>true);pick('keycap',x=>(x.layouts||[]).includes(layout0(s)));
+ return s}
+const layout0=s=>{for(const k of ['barebone',...SPLIT]){const i=DATA[k].find(x=>x.id===s[k]);if(i)return i.layout}return '65'};
+
+// 베어본을 고르면 하우징·기판·보강판 자리를 베어본이 대신해요
+const part=k=>SPLIT.includes(k)&&get('barebone')||get(k);
+function layout(){return (get('barebone')||get('housing')||get('pcb')||get('plate')||{}).layout||'65'}
+
+function checks(){
+ const bb=get('barebone'),h=part('housing'),b=part('pcb'),pl=part('plate'),st=get('stab'),s=get('switch'),c=get('keycap'),out=[];
+ if(bb)out.push(['ok',`베어본 키트라 ${NAME[bb.layout]} 하우징, 기판, 보강판이 서로 맞게 들어 있어요`]);
+ else{
+  if(h&&b)out.push(h.layout===b.layout?['ok',`하우징과 기판 모두 ${NAME[h.layout]} 배열이에요`]:['bad',`하우징은 ${NAME[h.layout]}, 기판은 ${NAME[b.layout]}라서 안 들어가요`]);
+  if(h&&pl)out.push(h.layout===pl.layout?['ok','보강판 크기가 하우징과 맞아요']:['bad',`보강판이 ${NAME[pl.layout]}용이라 하우징과 안 맞아요`]);
+ }
+ const bn=bb?'키트':'기판';
+ if(b&&b.pin==null)out.push(['unk',`${bn}의 핀 지원(3핀/5핀)을 아직 확인하지 못했어요. 상품 상세에서 확인하세요`]);
+ else if(b&&+b.pin===0)out.push(['warn','솔더 기판이라 스위치를 납땜해야 해요. 나중에 스위치를 바꾸기 어려워요']);
+ if(b&&s&&b.pin!=null&&+b.pin){
+  if(+s.pin===5&&+b.pin===3)out.push(['warn',`5핀 스위치를 3핀 ${bn}에 쓰려면 스위치마다 플라스틱 다리 2개를 잘라야 해요`]);
+  else out.push(['ok',`${s.pin}핀 스위치가 ${b.pin}핀 ${bn}에 바로 꽂혀요`]);
+ }
+ if(bb&&bb.stabIncluded)out.push(st?['info','키트에 스테빌이 이미 들어 있어요. 바꿔 끼울 게 아니면 따로 안 사도 돼요']:['ok','키트에 스테빌이 들어 있어요']);
+ if(st){
+  if(st.type==='screw'&&b)out.push(b.screwStab==null?['unk',`${bn}에 스크류인 스테빌 구멍이 있는지 아직 확인하지 못했어요`]:b.screwStab?['ok',`${bn}에 스크류인 스테빌 구멍이 있어요`]:['bad',`이 ${bn}에는 스크류인 스테빌을 고정할 구멍이 없어요. 판마운트 스테빌을 고르세요`]);
+  if(st.type==='plate'&&pl)out.push(pl.stabCut==null?['unk','보강판에 판마운트 스테빌 구멍이 있는지 아직 확인하지 못했어요']:pl.stabCut?['ok','보강판에 판마운트 스테빌 구멍이 있어요']:['bad','이 보강판은 판마운트 스테빌을 지원하지 않아요. 스크류인 스테빌을 고르세요']);
+ }
+ if(b&&c&&c.profile==='cherry'){
+  if(b.led==='north')out.push(['warn',`북향 LED ${bn}에 체리 키캡을 쓰면 일부 스위치에서 키캡 아래쪽이 스위치에 닿을 수 있어요. 스위치 후기를 확인하세요`]);
+  else if(b.led==null)out.push(['unk',`${bn}의 LED 방향을 아직 확인하지 못했어요. 북향이면 체리 키캡이 일부 스위치에 닿을 수 있어요`]);
+ }
+ if(c&&!Array.isArray(c.layouts))out.push(['unk',`키캡 세트가 ${NAME[layout()]} 배열을 다 채우는지 아직 확인하지 못했어요. 상품 상세의 키 구성을 확인하세요`]);
+ else if(c){const l=layout();out.push(c.layouts.includes(l)?['ok',`키캡 세트에 ${NAME[l]} 배열 키가 다 들어 있어요`]:['bad',`이 키캡 세트에는 ${NAME[l]}용 키가 없어요`])}
+ const miss=[];
+ if(!bb){const m=SPLIT.filter(k=>!get(k));if(m.length)miss.push(m.length===3?'베어본 키트 또는 하우징·기판·보강판':m.map(k=>T[k]).join(', '))}
+ if(!st&&!(bb&&bb.stabIncluded))miss.push(T.stab);
+ ['switch','keycap'].forEach(k=>{if(!get(k))miss.push(T[k])});
+ if(miss.length)out.push(['info',`아직 안 고른 부품: ${miss.join(', ')}`]);
+ return out;
+}
+const swQty=()=>{const n=keyCount(layout());return{n,q:Math.ceil((n+2)/10)*10}};
+
+function draw(){
+ const svg=document.getElementById('kb'),rows=LAYOUT[layout()]||LAYOUT['65'],k=get('keycap'),c=k?k.colors||{}:{a:'#d9dbe0',m:'#b9bcc4',e:'#9aa0aa'};
+ const U=40,G=4,pad=22,W=Math.max(...rows.map(r=>r.reduce((s,[w,n])=>s+w*n,0)));
+ const w=W*U+pad*2,h=rows.length*U+pad*2;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h+14}`);
+ let out=`<rect x="0" y="14" width="${w}" height="${h}" rx="18" fill="rgba(0,0,0,.18)"/><rect x="0" y="0" width="${w}" height="${h}" rx="18" fill="var(--case)"/><rect x="${pad-6}" y="${pad-6}" width="${W*U+12}" height="${rows.length*U+12}" rx="8" fill="rgba(0,0,0,.25)"/>`;
+ rows.forEach((r,ri)=>{let x=pad;const keys=r.flatMap(([kw,n])=>Array(n).fill(kw));
+  keys.forEach((kw,ki)=>{const mod=kw!==1||ki===keys.length-1&&ri>0,isEsc=ri===0&&ki===0;
+   const f=color(isEsc?c.e:mod?c.m:c.a),y=pad+ri*U,kp=kw*U-G;
+   out+=`<rect x="${x+G/2}" y="${y+G/2}" width="${kp}" height="${U-G}" rx="6" fill="${f}"/><rect x="${x+G/2+4}" y="${y+G/2+3}" width="${kp-8}" height="${U-G-11}" rx="5" fill="#fff" opacity=".14"/>`;
+   x+=kw*U})});
+ svg.innerHTML=out;
+}
+
+const pinTxt=p=>p==null?'핀 미확인':+p?p+'핀 핫스왑':'솔더';
+const ledTxt=l=>l==='north'?'북향 LED':l==='south'?'남향 LED':l==='none'?'스위치 LED 없음':'LED 방향 미확인';
+function desc(k,i){
+ switch(k){
+  case 'barebone':return `${NAME[i.layout]} · ${i.mount||''} · ${pinTxt(i.pin)}${i.stabIncluded?' · 스테빌 포함':''}`;
+  case 'housing':return `${NAME[i.layout]} · ${i.mount||''}`;
+  case 'pcb':return `${pinTxt(i.pin)} · ${ledTxt(i.led)}`;
+  case 'plate':return `${NAME[i.layout]} · ${i.material||''}`;
+  case 'stab':return i.type==='screw'?'기판 고정(스크류인)':'보강판 고정(판마운트)';
+  case 'switch':return [i.pin+'핀',i.kind,i.force?i.force+'g':'',`개당 ${won(i.pricePer)}`].filter(Boolean).join(' · ');
+  case 'keycap':return `${PROF[i.profile]||i.profile} · ${i.layouts?i.layouts.map(l=>NAME[l]||l).join('/'):'배열 미확인'}`;
+ }
+}
+
+function buildParts(){
+ document.getElementById('parts').innerHTML=ORDER.map(k=>`<div class="part"><h3>${T[k]}<span id="pick-${k}"></span></h3><div class="opts">${DATA[k].map(i=>`<button class="opt" type="button" data-k="${k}" data-id="${esc(i.id)}">${esc(i.name)}<small>${esc(desc(k,i))}${k==='switch'?'':' · '+won(i.price)}</small></button>`).join('')}</div></div>`).join('');
+}
+
+function render(){
+ document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',sel[b.dataset.k]===b.dataset.id));
+ const bb=get('barebone');
+ ORDER.forEach(k=>{const g=get(k);document.getElementById('pick-'+k).textContent=g?g.name:bb&&SPLIT.includes(k)?'베어본 키트에 포함':'선택 안 함'});
+ const cs=checks();
+ document.getElementById('checks').innerHTML=cs.map(([t,m])=>`<li class="${t}">${esc(m)}</li>`).join('');
+ const {n,q}=swQty(),s=get('switch');
+ const lines=ORDER.filter(k=>get(k)).map(k=>{const i=get(k);return{i,label:k==='switch'?`${i.name} × ${q}개`:i.name,p:k==='switch'?(+i.pricePer||0)*q:+i.price||0}});
+ const tot=lines.reduce((a,l)=>a+l.p,0);
+ document.getElementById('rows').innerHTML=lines.map(({i,label,p})=>{const u=safeUrl(i.url);return `<tr><td>${esc(label)}<small>${esc(i.shop||'')}</small></td><td>${won(p)}${u?`<br><a href="${esc(u)}" target="_blank" rel="sponsored noopener">최저가 보기</a>`:''}</td></tr>`}).join('');
+ document.getElementById('total').textContent=won(tot);
+ document.getElementById('sumTotal').textContent=won(tot);
+ document.getElementById('sumSw').textContent=s?`${q}개`:`${n}키`;
+ const cnt=t=>cs.filter(c=>c[0]===t).length,bad=cnt('bad'),warn=cnt('warn'),unk=cnt('unk'),ok=document.getElementById('sumOk');
+ ok.textContent=bad?`문제 ${bad}개`:warn?`주의 ${warn}개`:unk?`확인 필요 ${unk}개`:'통과';ok.style.color=bad?'var(--bad)':warn||unk?'var(--warn)':'var(--ok)';
+ document.getElementById('stamp').textContent=`가격 기준일 ${DATA.updated||'-'}${DATA.sample?' · 지금은 샘플 데이터예요. 부품 이름과 가격은 실제 제품이 아니에요.':''}`;
+ draw();
+ store.set('kb-build2',JSON.stringify(sel));
+}
+
+function useData(d,keepSel){
+ DATA={...d,barebone:d.barebone||[]};buildParts();
+ let s=null;if(keepSel){try{s=JSON.parse(store.get('kb-build2'))}catch(e){}}
+ const def=defaults();sel={};ORDER.forEach(k=>{sel[k]=s&&DATA[k].some(i=>i.id===s[k])?s[k]:def[k]});
+ document.getElementById('json').value=JSON.stringify(DATA,null,2);
+ render();
+}
+
+document.getElementById('parts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const{k,id}=b.dataset;sel[k]=sel[k]===id?null:id;
+ if(sel[k]){if(k==='barebone')SPLIT.forEach(x=>sel[x]=null);else if(SPLIT.includes(k))sel.barebone=null}
+ render()});
+document.getElementById('reset').addEventListener('click',()=>{sel=defaults();render()});
+async function copy(txt,el,msg){const t=document.getElementById(el);try{await navigator.clipboard.writeText(txt);t.textContent=msg}catch(e){t.textContent='복사가 막혀 있어요. 직접 선택해서 복사해 주세요.'}}
+document.getElementById('copy').addEventListener('click',()=>{const{q}=swQty();copy(['[키보드 견적] '+NAME[layout()],...ORDER.filter(k=>get(k)).map(k=>`- ${T[k]}: ${get(k).name}${k==='switch'?` × ${q}개`:''}`),'합계: '+document.getElementById('total').textContent].join('\n'),'toast','복사했어요. 커뮤니티에 붙여넣어 보세요.')});
+document.getElementById('apply').addEventListener('click',()=>{const err=document.getElementById('err');let d;
+ try{d=JSON.parse(document.getElementById('json').value)}catch(e){err.textContent='JSON 형식이 틀렸어요: '+e.message;return}
+ const v=validate(d);if(v){err.textContent=v;return}
+ err.textContent='';store.set('kb-data',JSON.stringify(d));useData(d,true);document.getElementById('toast2').textContent='적용했어요. 위 견적 화면을 확인해 보세요.'});
+document.getElementById('copyJson').addEventListener('click',()=>copy(document.getElementById('json').value,'toast2','복사했어요. parts.json에 붙여넣으세요.'));
+document.getElementById('revert').addEventListener('click',()=>{store.set('kb-data',null);document.getElementById('err').textContent='';useData(BASE,false);document.getElementById('toast2').textContent='원래 데이터로 돌렸어요.'});
+
+(async()=>{
+ try{const r=await fetch('parts.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);BASE=await r.json()}
+ catch(e){document.getElementById('parts').innerHTML='<p>부품 목록(parts.json)을 불러오지 못했어요. 새로고침해 보세요.</p>';return}
+ // 브라우저에 저장한 편집본이 parts.json보다 오래됐으면 parts.json을 써요
+ let d=BASE;try{const l=JSON.parse(store.get('kb-data'));if(l&&!validate(l)&&String(l.updated||'')>=String(BASE.updated||''))d=l}catch(e){}
+ useData(d,true);
+})();
+}
+</script>
+</body>
+</html>

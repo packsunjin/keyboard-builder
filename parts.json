@@ -1,0 +1,39 @@
+{
+  "updated": "2026-12-12",
+  "sample": false,
+  "barebone": [
+    {"id":"k-nut65","name":"WEIKAV Nut65 베어본 키트","shop":"쿠팡","layout":"65","mount":"가스켓","pin":5,"led":"south","screwStab":null,"stabCut":true,"stabIncluded":true,"price":92000,"url":"https://www.coupang.com/vp/products/9232518273"},
+    {"id":"k-lucky65v3","name":"WEIKAV Lucky65 V3 베어본 키트","shop":"쿠팡","layout":"65","mount":"가스켓","pin":5,"led":"south","screwStab":null,"stabCut":null,"stabIncluded":true,"price":88000,"url":"https://www.coupang.com/vp/products/9548615727"},
+    {"id":"k-gmmkpro","name":"Glorious GMMK PRO 75% 베어본","shop":"쿠팡","layout":"75","mount":"가스켓","pin":5,"led":"south","screwStab":true,"stabCut":null,"stabIncluded":true,"price":108130,"url":"https://www.coupang.com/vp/products/9733780726"},
+    {"id":"k-q75","name":"큐센 Q75 가스켓 베어본","shop":"쿠팡","layout":"75","mount":"가스켓","pin":null,"led":null,"screwStab":null,"stabCut":null,"stabIncluded":null,"price":32300,"url":"https://www.coupang.com/vp/products/8885127547"}
+  ],
+  "housing": [
+    {"id":"h-rt60","name":"RT60 PC 하우징 (GH60 규격)","shop":"쿠팡","layout":"60","mount":"트레이","price":24360,"url":"https://www.coupang.com/vp/products/9191450079"},
+    {"id":"h-gs-gh60","name":"GREENSHADE GH60 알루미늄 하우징","shop":"쿠팡","layout":"60","mount":"트레이","price":89920,"url":"https://www.coupang.com/vp/products/9784511498"}
+  ],
+  "pcb": [
+    {"id":"b-vial64","name":"VIAL 64키 핫스왑 기판 (GH60 호환)","shop":"쿠팡","layout":"60","pin":null,"led":"none","screwStab":null,"price":29000,"url":"https://www.coupang.com/vp/products/9848105948"},
+    {"id":"b-gh60multi","name":"GH60 다중 레이아웃 핫스왑 기판 1.6mm","shop":"쿠팡","layout":"60","pin":null,"led":null,"screwStab":null,"price":49700,"url":"https://www.coupang.com/vp/products/9735071124"}
+  ],
+  "plate": [
+    {"id":"p-vial64-fr4","name":"VIAL 64키 기판용 FR4 보강판","shop":"쿠팡","layout":"60","material":"FR4","stabCut":null,"price":26300,"url":"https://www.coupang.com/vp/products/9848105948"}
+  ],
+  "stab": [
+    {"id":"t-gateron-screw","name":"GATERON 스크류인 스테빌 60%용","shop":"쿠팡","type":"screw","price":41270,"url":"https://www.coupang.com/vp/products/9813711273"},
+    {"id":"t-ymdk-screw","name":"YMDK GKS 스크류인 골드 스테빌 세트","shop":"쿠팡","type":"screw","price":47180,"url":"https://www.coupang.com/vp/products/9809929786"},
+    {"id":"t-spm-plate","name":"SPM 보강용 스테빌 세트","shop":"쿠팡","type":"plate","price":8000,"url":"https://www.coupang.com/vp/products/9719531559"},
+    {"id":"t-everglide-plate","name":"에버글라이드 판다 스테빌 (보강용)","shop":"쿠팡","type":"plate","price":11500,"url":"https://www.coupang.com/vp/products/6187798736"}
+  ],
+  "switch": [
+    {"id":"s-qsenn-seasalt","name":"하이무 저소음 바다소금축 100개 (큐센)","shop":"쿠팡","pin":5,"kind":"저소음 리니어","force":null,"pricePer":165,"url":"https://www.coupang.com/vp/products/8898877336"},
+    {"id":"s-bsun-latte","name":"Bsun 흑당라떼축 100개 (큐센)","shop":"쿠팡","pin":5,"kind":"리니어","force":null,"pricePer":195,"url":"https://www.coupang.com/vp/products/8901076307"},
+    {"id":"s-leobog-marsh","name":"LEOBOG 저소음 마쉬멜로축 100개","shop":"쿠팡","pin":5,"kind":"저소음 리니어","force":null,"pricePer":357,"url":"https://www.coupang.com/vp/products/8887402226"},
+    {"id":"s-gateron-oilking","name":"게이트론 오일킹 110개","shop":"쿠팡","pin":5,"kind":"리니어","force":null,"pricePer":809,"url":"https://www.coupang.com/vp/products/9611138550"}
+  ],
+  "keycap": [
+    {"id":"c-carbon132","name":"카본파이버 체리 키캡 132키 (블랙)","shop":"쿠팡","profile":"cherry","layouts":["60","65","75"],"colors":{"a":"#2b2d31","m":"#1c1d21","e":"#8a8f99"},"price":16800,"url":"https://www.coupang.com/vp/products/9747032690"},
+    {"id":"c-kwangyoung134","name":"광영 테마 PBT 체리 키캡 134키 (화이트)","shop":"쿠팡","profile":"cherry","layouts":["60","65","75"],"colors":{"a":"#f3f3f1","m":"#dcdcd8","e":"#c9a227"},"price":16800,"url":"https://www.coupang.com/vp/products/9688559240"},
+    {"id":"c-qsenn-shootingstar","name":"큐센 PBT 체리 한글 키캡 122키 슈팅스타","shop":"쿠팡","profile":"cherry","layouts":null,"colors":{"a":"#e9ecf5","m":"#3c4a7a","e":"#f2c14e"},"price":12300,"url":"https://www.coupang.com/vp/products/9124122975"},
+    {"id":"c-bluecat140","name":"블루캣 PBT XDA 키캡 140키","shop":"쿠팡","profile":"xda","layouts":["60","65","75"],"colors":{"a":"#f5f7fb","m":"#3d6fd6","e":"#3d6fd6"},"price":16800,"url":"https://www.coupang.com/vp/products/9810403780"}
+  ]
+}
